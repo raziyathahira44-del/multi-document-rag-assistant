@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+python-multipart
+pymupdf
+langchain-core
+langchain-text-splitters
+langchain-ollama
+langchain-chroma
+chromadb
+streamlit
+requests
+pytesseract
+pillow

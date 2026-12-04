@@ -33,16 +33,19 @@ def main():
     hits = correct = refused_ok = 0
     latencies, failures = [], []
 
-    for r in rows:
+    print(f"Asking {len(rows)} questions with {config.LLM_MODEL}; each can take 5-60s on a laptop.\n", flush=True)
+    for i, r in enumerate(rows, 1):
         start = time.perf_counter()
         result = answer(r["question"])
         latencies.append(time.perf_counter() - start)
+        tag = f"[{i}/{len(rows)}] {latencies[-1]:5.1f}s"
 
         if r in unanswerable:
             if not result["found"]:
                 refused_ok += 1
             else:
                 failures.append(("should refuse", r["question"], result["answer"][:120]))
+            print(f"{tag} {'REFUSED (good)' if not result['found'] else 'ANSWERED (should refuse)'}  {r['question']}", flush=True)
             continue
 
         retrieved = {(s["file"], s["page"]) for s in result["sources"]}
@@ -52,10 +55,13 @@ def main():
             failures.append(("retrieval miss", r["question"], sorted(retrieved)))
 
         keywords = [k.strip().lower() for k in r["keywords"].split(";") if k.strip()]
-        if result["found"] and all(k in result["answer"].lower() for k in keywords):
+        is_hit = (r["expected_file"].strip(), int(r["expected_page"])) in retrieved
+        is_correct = result["found"] and all(k in result["answer"].lower() for k in keywords)
+        if is_correct:
             correct += 1
         else:
             failures.append(("answer wrong", r["question"], result["answer"][:120]))
+        print(f"{tag} retrieval {'HIT ' if is_hit else 'MISS'} | answer {'PASS' if is_correct else 'FAIL'}  {r['question']}", flush=True)
 
     pct = lambda n, d: f"{100 * n / d:.0f}% ({n}/{d})" if d else "n/a"
     print(f"\nModels: LLM={config.LLM_MODEL}  embeddings={config.EMBED_MODEL}  k={config.TOP_K}")

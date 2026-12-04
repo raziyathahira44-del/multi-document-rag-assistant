@@ -74,9 +74,23 @@ For Tamil/Malayalam scanned PDFs: `export OCR_LANGS=eng+tam+mal` before starting
 
 ## Evaluation
 
-1. Pick 3–5 real PDFs (at least one scanned, ideally one Tamil/Malayalam).
-2. Write 25–30 questions in `eval/questions.csv` with the file and page that hold each answer, plus 5 questions that the documents **cannot** answer (leave file/page empty).
-3. Ingest the PDFs, then run `python eval.py`.
+`sample_docs/` holds three sample PDFs about a fictional college and library, built to exercise each part of the pipeline:
+
+| File | Type | Pages |
+|---|---|---|
+| `greenfield_student_handbook.pdf` | English, normal text layer | 7 |
+| `greenfield_hostel_circular_scanned.pdf` | English, **scanned** (image only, needs OCR) | 2 |
+| `thendral_library_rules_tamil_scanned.pdf` | **Tamil**, scanned (needs Tamil OCR) | 3 |
+
+`eval/questions.csv` has 28 answerable questions (two asked in Tamil) with the file and page that hold each answer, plus 5 questions the documents **cannot** answer.
+
+```bash
+export OCR_LANGS=eng+tam           # Tamil OCR for the library rules
+python ingest.py sample_docs/*.pdf
+python eval.py
+```
+
+To evaluate your own PDFs, replace the rows in `eval/questions.csv` (leave file/page empty for questions that should be refused).
 
 | Metric | Result |
 |---|---|

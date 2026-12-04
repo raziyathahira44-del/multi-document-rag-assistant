@@ -4,7 +4,9 @@
 
 Ask questions across several PDFs — including **scanned** PDFs — and get answers grounded only in those documents, with the **file name and page number** for every claim. Runs fully locally with Ollama. Supports English, Tamil and Malayalam documents.
 
-> Replace this line with a screenshot or GIF of the UI.
+![Answer with a numbered citation and the source passage (file, page, extraction method)](docs/answer-with-citations.png)
+
+![A question the documents can't answer is refused instead of guessed](docs/refusal-not-found.png)
 
 ## Architecture
 

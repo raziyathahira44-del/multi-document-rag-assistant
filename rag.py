@@ -1,4 +1,6 @@
 """Retrieve top chunks, refuse when nothing relevant, answer with numbered citations."""
+import re
+
 from langchain_ollama import ChatOllama
 
 import config
@@ -12,6 +14,11 @@ Rules:
 - After each sentence, cite the passage(s) it came from like [1] or [2][3].
 - If the passages do not contain the answer, reply with exactly: NOT_FOUND
 - Answer in the same language as the question. Be concise."""
+
+
+def _is_not_found(reply: str) -> bool:
+    without_citations = re.sub(r"^(\s*\[\d+\])+\s*", "", reply)
+    return without_citations.upper().startswith("NOT_FOUND")
 
 
 def retrieve(question: str, k: int = config.TOP_K):
@@ -46,8 +53,9 @@ def answer(question: str) -> dict:
         ("human", f"Context:\n{context}\n\nQuestion: {question}"),
     ]).content.strip()
 
-    # Guard 2: the model itself says the answer isn't in the passages
-    if reply.upper().startswith("NOT_FOUND"):
+    # Guard 2: the model itself says the answer isn't in the passages. Models sometimes put a
+    # citation first ("[1] NOT_FOUND"), so strip leading citation markers before checking.
+    if _is_not_found(reply):
         return {"answer": NOT_FOUND, "found": False, "sources": sources}
     return {"answer": reply, "found": True, "sources": sources}
 

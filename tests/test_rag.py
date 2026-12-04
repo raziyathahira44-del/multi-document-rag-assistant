@@ -86,7 +86,8 @@ def test_relevance_exactly_at_threshold_is_accepted(setup):
     assert rag.answer("Borderline?")["found"] is True
 
 
-@pytest.mark.parametrize("reply", ["NOT_FOUND", "not_found", "NOT_FOUND - the passages don't say."])
+@pytest.mark.parametrize("reply", ["NOT_FOUND", "not_found", "NOT_FOUND - the passages don't say.",
+                                   "[1] NOT_FOUND", "[1][2] NOT_FOUND", " [3]  not_found."])
 def test_guard_2_model_says_not_found(setup, reply):
     setup["hits"] = [hit("Some text", score=0.9)]
     setup["reply"] = reply
@@ -95,3 +96,13 @@ def test_guard_2_model_says_not_found(setup, reply):
 
     assert result["found"] is False
     assert result["answer"] == rag.NOT_FOUND
+
+
+def test_answer_that_merely_mentions_citations_is_kept(setup):
+    setup["hits"] = [hit("CGPA of 9.0 or above earns a 50% waiver.", score=0.9)]
+    setup["reply"] = "[1] A CGPA of 9.0 or above is required."
+
+    result = rag.answer("What CGPA is needed?")
+
+    assert result["found"] is True
+    assert result["answer"].startswith("[1] A CGPA")

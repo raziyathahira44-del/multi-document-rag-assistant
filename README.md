@@ -94,14 +94,22 @@ python eval.py
 
 To evaluate your own PDFs, replace the rows in `eval/questions.csv` (leave file/page empty for questions that should be refused).
 
+Results with `qwen2.5:7b` + `bge-m3` embeddings, `TOP_K=3`, on a MacBook Air (Apple Silicon):
+
 | Metric | Result |
 |---|---|
-| Retrieval hit rate@3 | _fill in_ |
-| Answer accuracy | _fill in_ |
-| Refusal accuracy (unanswerable questions) | _fill in_ |
-| Avg latency (M-series Mac) | _fill in_ |
+| Retrieval hit rate@3 (right file **and** page in the top 3) | **100% (28/28)** |
+| Answer accuracy (all expected facts in the answer) | **86% (24/28)** |
+| Refusal accuracy (5 questions the documents can't answer) | **100% (5/5)** |
+| Avg latency | **1.6 s** per question |
 
-Tune `CHUNK_SIZE`, `TOP_K` and `MIN_RELEVANCE` against these numbers, and record what changed (e.g. "chunk 800→500 raised hit rate from X% to Y%").
+Retrieval found the right page for every question, including those on the scanned English and Tamil pages and the two questions asked in Tamil.
+
+**Failures (4/28) and what was learned:**
+- **Tamil OCR quality (3 questions).** The right scanned Tamil page was retrieved each time, but the model judged the OCR text too noisy to answer from. Questions on the other Tamil pages passed. Next step: higher-DPI rendering or image clean-up before Tesseract.
+- **A refusal-detection bug (1 question).** The model replied `[1] NOT_FOUND`, and the app only recognised `NOT_FOUND` at the start of a reply, so the raw text reached the user. Fixed after this run: leading citation markers are now stripped before the check (covered by unit tests).
+
+Tune `CHUNK_SIZE`, `TOP_K` and `MIN_RELEVANCE` against these numbers, and record what changed.
 
 ## Tests
 Unit tests cover both refusal guards (low retrieval relevance skips the LLM; a `NOT_FOUND` reply is turned into a refusal), the numbered citation prompt, the OCR fallback for scanned pages and the stable `file::page::chunk` ids. Retrieval, the LLM and PyMuPDF are replaced by fakes, so the tests run without Ollama, ChromaDB or real PDFs. They run on every push via GitHub Actions.

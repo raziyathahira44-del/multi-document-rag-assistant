@@ -1,5 +1,7 @@
 # Multi-Document RAG Assistant with Source Citations
 
+[![tests](https://github.com/raziyathahira44-del/multi-document-rag-assistant/actions/workflows/tests.yml/badge.svg)](https://github.com/raziyathahira44-del/multi-document-rag-assistant/actions/workflows/tests.yml)
+
 Ask questions across several PDFs — including **scanned** PDFs — and get answers grounded only in those documents, with the **file name and page number** for every claim. Runs fully locally with Ollama. Supports English, Tamil and Malayalam documents.
 
 > Replace this line with a screenshot or GIF of the UI.
@@ -85,7 +87,17 @@ For Tamil/Malayalam scanned PDFs: `export OCR_LANGS=eng+tam+mal` before starting
 
 Tune `CHUNK_SIZE`, `TOP_K` and `MIN_RELEVANCE` against these numbers, and record what changed (e.g. "chunk 800→500 raised hit rate from X% to Y%").
 
+## Tests
+Unit tests cover both refusal guards (low retrieval relevance skips the LLM; a `NOT_FOUND` reply is turned into a refusal), the numbered citation prompt, the OCR fallback for scanned pages and the stable `file::page::chunk` ids. Retrieval, the LLM and PyMuPDF are replaced by fakes, so the tests run without Ollama, ChromaDB or real PDFs. They run on every push via GitHub Actions.
+```bash
+pip install pytest
+pytest -v
+```
+
 ## Limitations
 - Answer accuracy in `eval.py` is keyword-based; spot-check answers manually.
 - Tables and multi-column layouts may extract out of order.
 - OCR quality depends on scan quality and installed Tesseract language packs.
+
+## License
+MIT — see [LICENSE](LICENSE).
